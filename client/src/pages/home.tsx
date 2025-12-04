@@ -69,6 +69,7 @@ function WaitlistForm({ variant = "default", formId = "hero", onSuccess: onSucce
         <p className="text-sm text-emerald-600 dark:text-emerald-500 mt-1">
           We'll email you before launch.
         </p>
+        <ShareButtons />
       </div>
     );
   }
@@ -381,6 +382,77 @@ function HowItWorksSection() {
         </div>
       </div>
     </section>
+  );
+}
+
+function ShareButtons() {
+  const [copied, setCopied] = useState(false);
+  const { trackShareClick } = useAnalytics();
+  
+  const shareUrl = typeof window !== 'undefined' ? window.location.origin : '';
+  const shareText = "I just joined the FeedbackLink waitlist - a tool to centralize all creative feedback in one simple link!";
+
+  const handleTwitterShare = () => {
+    trackShareClick("twitter");
+    const url = `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(shareUrl)}`;
+    window.open(url, '_blank', 'width=550,height=450');
+  };
+
+  const handleLinkedInShare = () => {
+    trackShareClick("linkedin");
+    const url = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(shareUrl)}`;
+    window.open(url, '_blank', 'width=550,height=450');
+  };
+
+  const handleCopyLink = async () => {
+    trackShareClick("copy");
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch (err) {
+      console.error('Failed to copy:', err);
+    }
+  };
+
+  return (
+    <div className="mt-4 pt-4 border-t border-emerald-200 dark:border-emerald-800">
+      <p className="text-sm text-emerald-600 dark:text-emerald-500 mb-3 text-center">
+        Spread the word:
+      </p>
+      <div className="flex items-center justify-center gap-2">
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={handleTwitterShare}
+          className="gap-1.5"
+          data-testid="button-share-twitter"
+        >
+          <Twitter className="w-3.5 h-3.5" />
+          <span className="text-xs">Twitter</span>
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={handleLinkedInShare}
+          className="gap-1.5"
+          data-testid="button-share-linkedin"
+        >
+          <Linkedin className="w-3.5 h-3.5" />
+          <span className="text-xs">LinkedIn</span>
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={handleCopyLink}
+          className="gap-1.5"
+          data-testid="button-share-copy"
+        >
+          {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+          <span className="text-xs">{copied ? "Copied" : "Copy"}</span>
+        </Button>
+      </div>
+    </div>
   );
 }
 
