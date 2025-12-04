@@ -125,10 +125,69 @@ export async function getOrCreateWaitlistSpreadsheet(): Promise<string> {
   return spreadsheetId;
 }
 
-// Add email to waitlist spreadsheet
-export async function addToWaitlist(email: string): Promise<void> {
+// Check if email already exists in waitlist
+export async function isEmailInWaitlist(email: string): Promise<boolean> {
   const sheets = await getUncachableGoogleSheetClient();
   const sheetId = await getOrCreateWaitlistSpreadsheet();
+
+  try {
+    const result = await sheets.spreadsheets.values.get({
+      spreadsheetId: sheetId,
+      range: 'Waitlist!A:A',
+    });
+
+    const values = result.data.values || [];
+    const normalizedEmail = email.toLowerCase().trim();
+    
+    return values.some((row) => 
+      row[0] && row[0].toString().toLowerCase().trim() === normalizedEmail
+    );
+  } catch (error) {
+    console.error('Error checking for duplicate email:', error);
+    return false;
+  }
+}
+
+// Get all waitlist entries
+export async function getWaitlistEntries(): Promise<{ email: string; timestamp: string }[]> {
+  const sheets = await getUncachableGoogleSheetClient();
+  const sheetId = await getOrCreateWaitlistSpreadsheet();
+
+  try {
+    const result = await sheets.spreadsheets.values.get({
+      spreadsheetId: sheetId,
+      range: 'Waitlist!A:B',
+    });
+
+    const values = result.data.values || [];
+    
+    // Skip header row
+    return values.slice(1).map((row) => ({
+      email: row[0] || '',
+      timestamp: row[1] || '',
+    }));
+  } catch (error) {
+    console.error('Error getting waitlist entries:', error);
+    return [];
+  }
+}
+
+// Get waitlist count
+export async function getWaitlistCount(): Promise<number> {
+  const entries = await getWaitlistEntries();
+  return entries.length;
+}
+
+// Add email to waitlist spreadsheet (with duplicate check)
+export async function addToWaitlist(email: string): Promise<{ success: boolean; duplicate: boolean }> {
+  const sheets = await getUncachableGoogleSheetClient();
+  const sheetId = await getOrCreateWaitlistSpreadsheet();
+
+  // Check for duplicate
+  const isDuplicate = await isEmailInWaitlist(email);
+  if (isDuplicate) {
+    return { success: false, duplicate: true };
+  }
 
   const timestamp = new Date().toISOString();
 
@@ -140,4 +199,6 @@ export async function addToWaitlist(email: string): Promise<void> {
       values: [[email, timestamp]],
     },
   });
+
+  return { success: true, duplicate: false };
 }

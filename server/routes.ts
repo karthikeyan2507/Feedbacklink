@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { waitlistSignupSchema } from "@shared/schema";
-import { addToWaitlist } from "./googlesheets";
+import { addToWaitlist, getWaitlistEntries, getWaitlistCount } from "./googlesheets";
 
 export async function registerRoutes(
   httpServer: Server,
@@ -22,8 +22,16 @@ export async function registerRoutes(
 
       const { email } = result.data;
 
-      // Add to Google Sheets
-      await addToWaitlist(email);
+      // Add to Google Sheets (with duplicate check)
+      const addResult = await addToWaitlist(email);
+
+      if (addResult.duplicate) {
+        return res.json({
+          success: true,
+          message: "You're already on the list! We'll email you before launch.",
+          duplicate: true,
+        });
+      }
 
       return res.json({
         success: true,
@@ -34,6 +42,44 @@ export async function registerRoutes(
       return res.status(500).json({
         success: false,
         message: "Something went wrong. Please try again.",
+      });
+    }
+  });
+
+  // Get waitlist stats (for admin dashboard)
+  app.get("/api/admin/waitlist", async (req, res) => {
+    try {
+      const entries = await getWaitlistEntries();
+      const count = entries.length;
+
+      return res.json({
+        success: true,
+        count,
+        entries,
+      });
+    } catch (error) {
+      console.error("Error fetching waitlist:", error);
+      return res.status(500).json({
+        success: false,
+        message: "Failed to fetch waitlist data.",
+      });
+    }
+  });
+
+  // Get waitlist count only (lightweight endpoint)
+  app.get("/api/admin/waitlist/count", async (req, res) => {
+    try {
+      const count = await getWaitlistCount();
+
+      return res.json({
+        success: true,
+        count,
+      });
+    } catch (error) {
+      console.error("Error fetching waitlist count:", error);
+      return res.status(500).json({
+        success: false,
+        message: "Failed to fetch waitlist count.",
       });
     }
   });
