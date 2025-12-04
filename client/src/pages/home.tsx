@@ -7,14 +7,15 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
 import { Form, FormControl, FormField, FormItem, FormMessage } from "@/components/ui/form";
-import { waitlistSignupSchema, type WaitlistSignup } from "@shared/schema";
+import { waitlistSignupSchema, type WaitlistSignup, type ABVariation } from "@shared/schema";
 import { apiRequest } from "@/lib/queryClient";
-import { useAnalytics } from "@/hooks/use-analytics";
+import { useABTest } from "@/hooks/use-ab-test";
+import { AnalyticsProvider, useAnalyticsContext } from "@/contexts/analytics-context";
 
-function WaitlistForm({ variant = "default", formId = "hero", onSuccess: onSuccessCallback }: { variant?: "default" | "compact"; formId?: string; onSuccess?: () => void }) {
+function WaitlistForm({ variant = "default", formId = "hero", onSuccess: onSuccessCallback, ctaText = "Join the waitlist" }: { variant?: "default" | "compact"; formId?: string; onSuccess?: () => void; ctaText?: string }) {
   const [isSuccess, setIsSuccess] = useState(false);
   const hasFocused = useRef(false);
-  const { trackFormFocus, trackFormSubmit, trackFormSuccess } = useAnalytics();
+  const { trackFormFocus, trackFormSubmit, trackFormSuccess } = useAnalyticsContext();
   
   const form = useForm<WaitlistSignup>({
     resolver: zodResolver(waitlistSignupSchema),
@@ -102,7 +103,7 @@ function WaitlistForm({ variant = "default", formId = "hero", onSuccess: onSucce
           disabled={mutation.isPending}
           data-testid={`button-submit-${formId}`}
         >
-          {mutation.isPending ? "Joining..." : "Join the waitlist"}
+          {mutation.isPending ? "Joining..." : ctaText}
         </Button>
         {variant === "default" && (
           <p className="text-xs text-muted-foreground text-center">
@@ -208,7 +209,7 @@ function Header() {
   );
 }
 
-function HeroSection() {
+function HeroSection({ abVariant }: { abVariant: ABVariation }) {
   return (
     <section className="py-16 md:py-24 px-4 sm:px-6 lg:px-8">
       <div className="max-w-6xl mx-auto">
@@ -218,13 +219,13 @@ function HeroSection() {
               className="text-3xl sm:text-4xl md:text-5xl font-bold text-foreground leading-tight tracking-tight"
               data-testid="text-hero-title"
             >
-              Centralize all your creative feedback in one simple link
+              {abVariant.headline}
             </h1>
             <p 
               className="mt-6 text-lg text-muted-foreground leading-relaxed"
               data-testid="text-hero-subtitle"
             >
-              Stop chasing comments across WhatsApp, email and sheets—share a single link, collect all feedback in one clean view, and move from draft to "approved" faster.
+              {abVariant.subheadline}
             </p>
             
             <ul className="mt-8 space-y-4">
@@ -263,7 +264,7 @@ function HeroSection() {
               <p className="text-sm text-muted-foreground mb-6">
                 Be the first to know when we launch.
               </p>
-              <WaitlistForm />
+              <WaitlistForm ctaText={abVariant.ctaText} />
             </Card>
           </div>
         </div>
@@ -387,7 +388,7 @@ function HowItWorksSection() {
 
 function ShareButtons() {
   const [copied, setCopied] = useState(false);
-  const { trackShareClick } = useAnalytics();
+  const { trackShareClick } = useAnalyticsContext();
   
   const shareUrl = typeof window !== 'undefined' ? window.location.origin : '';
   const shareText = "I just joined the FeedbackLink waitlist - a tool to centralize all creative feedback in one simple link!";
@@ -546,12 +547,12 @@ function Footer() {
   );
 }
 
-export default function Home() {
+function HomeContent({ abVariant }: { abVariant: ABVariation }) {
   return (
     <div className="min-h-screen bg-background">
       <Header />
       <main>
-        <HeroSection />
+        <HeroSection abVariant={abVariant} />
         <WhyMessySection />
         <HowItWorksSection />
         <SocialProofSection />
@@ -559,5 +560,15 @@ export default function Home() {
       </main>
       <Footer />
     </div>
+  );
+}
+
+export default function Home() {
+  const abVariant = useABTest();
+
+  return (
+    <AnalyticsProvider variant={abVariant.id}>
+      <HomeContent abVariant={abVariant} />
+    </AnalyticsProvider>
   );
 }

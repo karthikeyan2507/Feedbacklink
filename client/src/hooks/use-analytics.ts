@@ -5,6 +5,11 @@ const trackEndpoint = "/api/analytics";
 
 export function useAnalytics(variant?: string) {
   const hasTrackedPageView = useRef(false);
+  const currentVariant = useRef(variant);
+  
+  useEffect(() => {
+    currentVariant.current = variant;
+  }, [variant]);
 
   const track = useCallback(
     async (event: AnalyticsEvent["event"], metadata?: Record<string, string>) => {
@@ -14,7 +19,7 @@ export function useAnalytics(variant?: string) {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             event,
-            variant,
+            variant: currentVariant.current,
             metadata,
           }),
         });
@@ -22,15 +27,15 @@ export function useAnalytics(variant?: string) {
         console.error("Failed to track event:", error);
       }
     },
-    [variant]
+    []
   );
 
   useEffect(() => {
-    if (!hasTrackedPageView.current) {
+    if (!hasTrackedPageView.current && variant) {
       track("page_view");
       hasTrackedPageView.current = true;
     }
-  }, [track]);
+  }, [track, variant]);
 
   const trackFormFocus = useCallback(() => {
     track("form_focus");

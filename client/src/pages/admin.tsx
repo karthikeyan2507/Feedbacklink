@@ -1,8 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
-import { Download, Users, Eye, MousePointer, CheckCircle, Share2, TrendingUp, ArrowLeft } from "lucide-react";
+import { Download, Users, Eye, MousePointer, CheckCircle, Share2, TrendingUp, ArrowLeft, BarChart3 } from "lucide-react";
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
 import type { AnalyticsStats } from "@shared/schema";
 
 interface WaitlistEntry {
@@ -168,6 +169,66 @@ export default function AdminPage() {
                 icon={Share2}
               />
             </div>
+
+            {analyticsData?.stats?.variantStats && Object.keys(analyticsData.stats.variantStats).length > 0 && (
+              <Card className="overflow-hidden mb-8">
+                <div className="p-4 border-b border-border">
+                  <div className="flex items-center gap-2">
+                    <BarChart3 className="w-5 h-5 text-muted-foreground" />
+                    <h2 className="font-semibold text-foreground" data-testid="text-ab-testing-title">
+                      A/B Test Results
+                    </h2>
+                  </div>
+                </div>
+                <div className="overflow-x-auto">
+                  <table className="w-full">
+                    <thead className="bg-muted/50">
+                      <tr>
+                        <th className="text-left px-4 py-3 text-sm font-medium text-muted-foreground">
+                          Variant
+                        </th>
+                        <th className="text-left px-4 py-3 text-sm font-medium text-muted-foreground">
+                          Views
+                        </th>
+                        <th className="text-left px-4 py-3 text-sm font-medium text-muted-foreground">
+                          Conversions
+                        </th>
+                        <th className="text-left px-4 py-3 text-sm font-medium text-muted-foreground">
+                          Conversion Rate
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {Object.entries(analyticsData.stats.variantStats).map(([variantId, stats]) => {
+                        const rate = stats.views > 0 ? ((stats.conversions / stats.views) * 100).toFixed(1) : "0";
+                        return (
+                          <tr 
+                            key={variantId}
+                            className="border-t border-border"
+                            data-testid={`row-variant-${variantId}`}
+                          >
+                            <td className="px-4 py-3 text-sm text-foreground">
+                              <Badge variant="outline" className="font-mono">
+                                {variantId}
+                              </Badge>
+                            </td>
+                            <td className="px-4 py-3 text-sm text-foreground">
+                              {stats.views}
+                            </td>
+                            <td className="px-4 py-3 text-sm text-foreground">
+                              {stats.conversions}
+                            </td>
+                            <td className="px-4 py-3 text-sm text-foreground">
+                              {rate}%
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              </Card>
+            )}
 
             <Card className="overflow-hidden">
               <div className="p-4 border-b border-border">

@@ -32,3 +32,32 @@ export interface AnalyticsStats {
   conversionRate: number;
   variantStats: Record<string, { views: number; conversions: number }>;
 }
+
+// A/B Testing variations
+export interface ABVariation {
+  id: string;
+  headline: string;
+  subheadline: string;
+  ctaText: string;
+}
+
+export const abVariations: ABVariation[] = [
+  {
+    id: "control",
+    headline: "Centralize all your creative feedback in one simple link",
+    subheadline: "Stop chasing feedback across emails, chat, and calls. FeedbackLink gives your team and clients one easy place to share thoughts on any creative project.",
+    ctaText: "Join the waitlist",
+  },
+  {
+    id: "variant-a",
+    headline: "One link for all your creative feedback",
+    subheadline: "No more scattered feedback. Give your clients and team a single, simple destination to review and comment on your work.",
+    ctaText: "Get early access",
+  },
+  {
+    id: "variant-b",
+    headline: "The simplest way to collect creative feedback",
+    subheadline: "Create a feedback link in seconds. Share it with anyone. Watch the organized feedback roll in.",
+    ctaText: "Join for free",
+  },
+];
