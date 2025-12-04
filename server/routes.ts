@@ -1,7 +1,8 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
-import { waitlistSignupSchema } from "@shared/schema";
+import { waitlistSignupSchema, analyticsEventSchema } from "@shared/schema";
 import { addToWaitlist, getWaitlistEntries, getWaitlistCount } from "./googlesheets";
+import { trackEvent, getAnalyticsStats } from "./analytics";
 
 export async function registerRoutes(
   httpServer: Server,
@@ -80,6 +81,48 @@ export async function registerRoutes(
       return res.status(500).json({
         success: false,
         message: "Failed to fetch waitlist count.",
+      });
+    }
+  });
+
+  // Track analytics event
+  app.post("/api/analytics", async (req, res) => {
+    try {
+      const result = analyticsEventSchema.safeParse(req.body);
+      
+      if (!result.success) {
+        return res.status(400).json({
+          success: false,
+          message: "Invalid event data",
+        });
+      }
+
+      trackEvent(result.data);
+
+      return res.json({ success: true });
+    } catch (error) {
+      console.error("Analytics tracking error:", error);
+      return res.status(500).json({
+        success: false,
+        message: "Failed to track event.",
+      });
+    }
+  });
+
+  // Get analytics stats (for admin dashboard)
+  app.get("/api/admin/analytics", async (req, res) => {
+    try {
+      const stats = getAnalyticsStats();
+
+      return res.json({
+        success: true,
+        stats,
+      });
+    } catch (error) {
+      console.error("Error fetching analytics:", error);
+      return res.status(500).json({
+        success: false,
+        message: "Failed to fetch analytics data.",
       });
     }
   });

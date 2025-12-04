@@ -1,17 +1,20 @@
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Link as LinkIcon, MessageSquare, CheckCircle, Upload, Share2, ListChecks, Menu, X, Twitter, Linkedin } from "lucide-react";
+import { Link as LinkIcon, MessageSquare, CheckCircle, Upload, Share2, ListChecks, Menu, X, Twitter, Linkedin, Copy, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
 import { Form, FormControl, FormField, FormItem, FormMessage } from "@/components/ui/form";
 import { waitlistSignupSchema, type WaitlistSignup } from "@shared/schema";
 import { apiRequest } from "@/lib/queryClient";
+import { useAnalytics } from "@/hooks/use-analytics";
 
-function WaitlistForm({ variant = "default", formId = "hero" }: { variant?: "default" | "compact"; formId?: string }) {
+function WaitlistForm({ variant = "default", formId = "hero", onSuccess: onSuccessCallback }: { variant?: "default" | "compact"; formId?: string; onSuccess?: () => void }) {
   const [isSuccess, setIsSuccess] = useState(false);
+  const hasFocused = useRef(false);
+  const { trackFormFocus, trackFormSubmit, trackFormSuccess } = useAnalytics();
   
   const form = useForm<WaitlistSignup>({
     resolver: zodResolver(waitlistSignupSchema),
@@ -22,6 +25,7 @@ function WaitlistForm({ variant = "default", formId = "hero" }: { variant?: "def
 
   const mutation = useMutation({
     mutationFn: async (data: WaitlistSignup) => {
+      trackFormSubmit();
       const response = await apiRequest("POST", "/api/waitlist", data);
       if (!response.ok) {
         const errorData = await response.json();
@@ -34,10 +38,19 @@ function WaitlistForm({ variant = "default", formId = "hero" }: { variant?: "def
       return result;
     },
     onSuccess: () => {
+      trackFormSuccess();
       setIsSuccess(true);
       form.reset();
+      onSuccessCallback?.();
     },
   });
+
+  const handleFocus = () => {
+    if (!hasFocused.current) {
+      trackFormFocus();
+      hasFocused.current = true;
+    }
+  };
 
   const onSubmit = (data: WaitlistSignup) => {
     mutation.mutate(data);
@@ -74,6 +87,7 @@ function WaitlistForm({ variant = "default", formId = "hero" }: { variant?: "def
                   placeholder="Enter your work email"
                   className="bg-white dark:bg-gray-900 border-gray-200 dark:border-gray-700"
                   data-testid={`input-email-${formId}`}
+                  onFocus={handleFocus}
                   {...field}
                 />
               </FormControl>
