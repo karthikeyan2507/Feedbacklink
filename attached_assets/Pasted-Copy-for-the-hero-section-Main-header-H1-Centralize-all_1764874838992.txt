@@ -1,0 +1,115 @@
+Copy for the hero section
+Main header (H1)
+Centralize all your creative feedback in one simple link
+
+One‑line sub description
+Stop chasing comments across WhatsApp, email and sheets—share a single link, collect all feedback in one clean view, and move from draft to “approved” faster.
+
+Clear prompt to generate the landing page
+Use this as your AI prompt (edit product name if needed):
+
+Design a single‑screen waitlist landing page for a SaaS tool that centralizes marketing and design feedback into one simple link. The goal is to collect email addresses and store them in a Google Sheet.
+
+Brand & style
+
+Overall look: neat, clean, modern and professional.
+
+Use a light theme with plenty of white space.
+
+Primary brand color: #c2f2fe for highlights, buttons, accents and subtle backgrounds.
+
+Secondary color: dark gray for headings and body text.
+
+Use soft UI / neumorphism: slightly rounded corners, soft shadows, and gentle gradients using white and #c2f2fe.
+
+Avoid heavy borders, clutter, or too many colors.
+
+Layout – above the fold
+
+Centered hero section.
+
+Top‑center logo placeholder and simple navigation (e.g., “How it works”, “For agencies”, “FAQ”).
+
+Large H1 headline: “Centralize all your creative feedback in one simple link”.
+
+Sub‑headline (one short line) just below: “Stop chasing comments across WhatsApp, email and sheets—share a single link, collect all feedback in one clean view, and move from draft to ‘approved’ faster.”
+
+On the left (or center on mobile): headline + sub‑headline + 3 short bullet points explaining key benefits:
+
+“One link for every creative review.”
+
+“All comments organized in one place.”
+
+“Clear summary of what to change next.”
+
+On the right (or just below on mobile): a simple waitlist card with soft UI styling.
+
+Card has a white background, soft shadow, and slightly rounded corners.
+
+Inside the card:
+
+Title: “Join the early access waitlist”.
+
+One email input field with placeholder “Enter your work email”.
+
+Primary CTA button using #c2f2fe with dark text, label “Join the waitlist”.
+
+Tiny helper text below: “No spam. We’ll only email you about the launch.”
+
+What it solves section
+
+Below the hero, add a simple horizontal section with a light #c2f2fe tinted background and soft UI cards.
+
+Section heading: “Why your feedback gets messy”.
+
+Use 3 small cards in a row (stacked on mobile) titled:
+
+“Too many channels” – short text about WhatsApp, email, sheets.
+
+“No single source of truth” – short text about multiple versions.
+
+“Slow approvals” – short text about delays and confusion.
+
+How it works section
+
+Another clean section with white background.
+
+Heading: “How it works”.
+
+Three numbered steps with minimal icons:
+
+“Upload or link your creative.”
+
+“Share one feedback link with your team or client.”
+
+“Get a clear, summarized list of changes and approvals.”
+
+Social proof / credibility (optional)
+
+A slim row with muted logos or placeholder text like “Made for marketing teams, agencies and freelancers.”
+
+Keep it subtle, gray text only.
+
+Second CTA section
+
+Repeat the waitlist form in a narrow strip near the bottom.
+
+Heading: “Get early access when we launch.”
+
+Same email field + button combo, centered, using #c2f2fe.
+
+Footer
+
+Very simple footer with small text links: “Privacy”, “Contact”, “Twitter / LinkedIn icon placeholders”.
+
+Keep background white, text light gray.
+
+Form behavior (for dev handoff)
+
+Email field is required.
+
+On submit, show a success message in a soft green banner: “You’re on the list! We’ll email you before launch.”
+
+Store each email address and timestamp as a new row in a connected Google Sheet.
+
+Optimize for mobile first, then desktop. Use a single clear call‑to‑action (“Join the waitlist”) across the page and avoid any secondary buttons that distract from signup.
